@@ -2,13 +2,13 @@
   "name": "TournoiTerrain",
   "short_name": "TournoiTerrain",
   "description": "App élève : recevoir le tournoi de sa poule par QR code, arbitrer, observer et renvoyer les scores au professeur.",
-  "theme_color": "#d9432a",
+  "theme_color": "#1e4fe0",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "background_color": "#f4f3ee",
+  "background_color": "#f2f5fc",
   "icons": [
     {
       "src": "icon-192.png",
