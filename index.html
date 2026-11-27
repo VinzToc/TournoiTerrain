@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d9432a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>TournoiTerrain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: l'élève arbitre au bord du terrain : gros boutons, zéro ambiguïté
+   IDEA: le tableau de marque qu'on retourne à la main
+   PICTURE: le score lui-même, deux moitiés à toucher
+   COLOUR and TYPE: corail élève + bleu terrain, blanc ; Barlow Condensed pour les chiffres
+   LAYOUT: une colonne, écran de match plein cadre, QR plein écran pour le retour */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#0e131c);--ink:light-dark(#141821,#edf0f5);--mute:light-dark(#5b6372,#9aa3b2);--card:light-dark(#fff,#161d2a);--rule:light-dark(#e1dfd6,#273042);--blue:light-dark(#1f56c6,#6b97ff);--court:light-dark(#1f56c6,#163f94);--hot:light-dark(#d9432a,#ff7055);--soft:light-dark(#e9efff,#1c2945)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,14px)}
+.top{background:var(--hot);color:#fff;padding:14px 0}
+.bar{display:flex;align-items:center;gap:12px}.bar>div{flex:1}
+.kick{font-size:14px;opacity:.9}
+h1{font:700 clamp(28px,6vw,40px)/1.05 'Barlow Condensed',sans-serif;margin:0;text-wrap:balance}
+h2{font:700 24px/1.1 'Barlow Condensed',sans-serif;margin:24px 0 10px}
+.back{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:28px;cursor:pointer}
+button,input,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--rule);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0e131c)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=text]{width:100%;min-height:48px;font-size:16px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}
+textarea{width:100%;font-size:16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:8px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.stack{display:grid;gap:12px;margin:18px 0}
+.muted{color:var(--mute)}.small{font-size:14px}
+.hero{background:var(--court);color:#fff;border-radius:18px;padding:22px;display:grid;gap:14px;margin-top:18px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;inset:12px;border:2px solid rgba(255,255,255,.25);border-radius:8px;pointer-events:none}
+.hero .btn{background:#fff;color:#123a8c;border:0;position:relative;z-index:1;min-height:56px;font-size:18px}
+.hero b{font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.mt{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px;width:100%;text-align:left;cursor:pointer}
+.mt .h{font:700 22px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.mt .h i{display:block;font:500 12px Barlow;color:var(--mute);font-style:normal}
+.mt .n{font-weight:600}.mt .n span{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.mt .s{font:700 22px 'Barlow Condensed',sans-serif;white-space:nowrap}
+.mt.done{background:var(--soft)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--blue);white-space:nowrap}
+.tag.ok{background:var(--blue);color:#fff}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.half{border:0;border-radius:18px;color:#fff;padding:16px 10px;display:grid;gap:4px;justify-items:center;cursor:pointer;min-height:230px;align-content:center;touch-action:manipulation}
+.half.a{background:var(--court)}.half.b{background:var(--hot)}
+.half .nm{font-weight:600;font-size:18px;text-align:center;line-height:1.2}
+.half .sc{font:700 clamp(84px,24vw,140px)/1 'Barlow Condensed',sans-serif}
+.half .hint{font-size:13px;opacity:.85}
+.half:active{filter:brightness(1.12)}
+.minus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chrono{font:700 34px 'Barlow Condensed',sans-serif;margin-right:auto;white-space:nowrap}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:8px;border-bottom:1px solid var(--rule);text-align:center}
+th{font-size:13px;color:var(--mute);font-weight:600}td:first-child,th:first-child{text-align:left}
+.ctr{display:inline-flex;align-items:center;gap:6px}
+.ctr button{width:40px;height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);font-size:20px;cursor:pointer}
+.ctr b{min-width:26px;font:700 22px 'Barlow Condensed',sans-serif}
+.err{color:var(--hot);font-weight:600}
+.qrbig{background:#fff;border-radius:16px;padding:8px;width:min(100%,60vh);justify-self:center}.qrbig svg{display:block;width:100%;height:auto}
+.code{font:13px/1.3 ui-monospace,monospace;word-break:break-all;max-height:90px;overflow:auto;background:var(--soft);padding:8px;border-radius:8px}
+.empty{text-align:center;padding:28px 10px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin-top:16px}
+.seg button{flex:1;border:0;background:var(--card);min-height:46px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.now{background:var(--court);color:#fff;border-radius:18px;padding:18px;display:grid;gap:10px;margin-top:16px}
+.now .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.now .vs span:last-child{text-align:right}.now .vs i{font-style:normal;font-size:18px;opacity:.8}
+.now .ref{background:rgba(255,255,255,.16);border-radius:10px;padding:8px 12px;font-weight:600}
+.now .btn{background:#fff;color:#123a8c;border:0;min-height:56px;font-size:18px}
+.refline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;font-weight:600}
+td.pts{font:700 20px 'Barlow Condensed',sans-serif}
+tr.me1 td{background:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.half .sc{transition:transform .12s}.half.pop .sc{transform:scale(1.12)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="lib/qr-tools.js"></script>
+<script>
+{
+const KEY='eps-tournois-eleve-v2';
+const E={me:'',courts:{},cur:null,match:null,view:'home',ctab:'matchs',err:'',chrono:{t:0,run:false,last:0}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d)=>{const n=parseInt(v,10);return Number.isFinite(n)?n:d};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){E.me=d.me||'';E.courts=d.courts||{}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({me:E.me,courts:E.courts}))}catch(e){}}
+const C=()=>E.courts[E.cur];
+const pn=(c,i)=>i>=0?(c.p[i]??'?'):'';
+const res=(c,id)=>c.res[id]||(c.res[id]={sa:0,sb:0,oa:c.o.map(()=>0),ob:c.o.map(()=>0),done:false,log:[]});
+const refOf=(c,m)=>{const r=c.res[m.id];return r&&r.ref!=null?r.ref:m.r};
+const hhmm=(c,slot)=>{const[h,mi]=(c.st||'08:00').split(':').map(Number);const x=h*60+mi+(slot-1)*(c.dt||10);return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+
+function receive(txt){
+ if(/^EPS-R1/.test(txt)){alertBox('Ce QR est un QR de résultats : c\'est le professeur qui doit le scanner.');return}
+ if(/^EPS-T1/.test(txt)){alertBox('QR d\'une ancienne version : demande au prof d\'afficher à nouveau le QR.');return}
+ if(!/^EPS-T2/.test(txt)){alertBox('Ce QR ne vient pas de l\'app prof CreaTournoi.');return}
+ let d;try{d=JSON.parse(txt.slice(6))}catch(e){alertBox('QR incomplet, recommencez.');return}
+ const k=d.t+'-'+d.c,old=E.courts[k];
+ const c={t:d.t,n:d.n,s:d.s,l:d.l,c:d.c,auto:!!d.auto,st:d.st,dt:d.dt,w:d.w||[3,1,0],o:d.o||[],p:d.p||[],ph:d.ph||[],res:{},sent:{},at:Date.now(),
+  m:(d.m||[]).map(x=>({id:x[0],slot:x[1],a:x[2],b:x[3],r:x[4],ph:x[5],ko:x[6]?1:0,prof:x.length>7?[x[7],x[8]]:null}))};
+ // scores déjà validés par le prof
+ c.m.forEach(m=>{if(m.prof){const r=res(c,m.id);r.sa=m.prof[0];r.sb=m.prof[1];r.done=true;r.byProf=true;c.sent[m.id]=1}});
+ if(old){for(const id in old.res){const r=old.res[id];if(!r.done&&!r.log.length&&r.ref==null)continue;
+   const om=old.m.find(m=>m.id===id);if(!om)continue;
+   const nm=c.m.find(m=>m.id===id);
+   if(nm){if(nm.prof&&!(r.done&&!old.sent[id]))continue;c.res[id]=r;if(old.sent[id])c.sent[id]=1;else delete c.sent[id]}
+   else if(r.done){const ix=i=>{if(i<0)return -1;const n=old.p[i];let j=c.p.indexOf(n);if(j<0){c.p.push(n);j=c.p.length-1}return j};
+    const phn=old.ph[om.ph];let pj=c.ph.indexOf(phn);if(pj<0){c.ph.push(phn);pj=c.ph.length-1}
+    c.m.push({...om,a:ix(om.a),b:ix(om.b),r:ix(om.r),ph:pj});c.res[id]=r;if(old.sent[id])c.sent[id]=1}}
+  c.m.sort((a,b)=>a.slot-b.slot)}
+ E.courts[k]=c;E.cur=k;E.view='court';E.ctab='matchs';save();render()}
+function alertBox(t){E.err=t;render();setTimeout(()=>{E.err='';render()},3500)}
+function standings(c,ph){const ms=c.m.filter(m=>m.ph===ph&&!m.ko);const ids=[...new Set(ms.flatMap(m=>[m.a,m.b]))];
+ const rows=Object.fromEntries(ids.map(i=>[i,{i,J:0,G:0,N:0,P:0,bp:0,bc:0,pts:0}]));const[w,dr,l]=c.w;
+ ms.forEach(m=>{const r=c.res[m.id];if(!r||!r.done)return;const A=rows[m.a],B=rows[m.b];A.J++;B.J++;A.bp+=r.sa;A.bc+=r.sb;B.bp+=r.sb;B.bc+=r.sa;
+  if(r.sa>r.sb){A.G++;B.P++;A.pts+=w;B.pts+=l}else if(r.sa<r.sb){B.G++;A.P++;B.pts+=w;A.pts+=l}else{A.N++;B.N++;A.pts+=dr;B.pts+=dr}});
+ return Object.values(rows).sort((x,y)=>y.pts-x.pts||(y.bp-y.bc)-(x.bp-x.bc)||y.bp-x.bp)}
+
+function head(title,kick,back){return `<header class="top"><div class="wrap bar">${back?`<button class="back" data-act="${back}" aria-label="Retour">‹</button>`:''}<div><div class="kick">${esc(kick)}</div><h1>${esc(title)}</h1></div></div></header>`}
+const phName=c=>[...new Set(c.m.map(m=>c.ph[m.ph]))].join(', ');
+function vHome(){const list=Object.entries(E.courts).sort((a,b)=>b[1].at-a[1].at);
+ return head('Mon terrain','TournoiTerrain · élève')+`<main class="wrap">
+ <div class="hero"><b>Le prof affiche le QR de ton terrain ?</b><span>Scanne-le : tu reçois le tournoi de ta poule et tu le gères sur place.</span><button class="btn" data-act="scan">Scanner le QR du terrain</button></div>
+ ${E.err?`<p class="err">${esc(E.err)}</p>`:''}
+ <div class="stack"><label for="me" style="font-weight:600">Ton prénom (gestionnaire de la poule)</label><input type="text" id="me" value="${esc(E.me)}" placeholder="Ex. Manon" autocomplete="given-name"></div>
+ ${list.length?`<h2>Terrains reçus</h2><div class="stack">${list.map(([k,c])=>{const d=c.m.filter(m=>c.res[m.id]?.done).length;return `<button class="mt" data-act="open" data-k="${esc(k)}"><span class="h">${esc(c.l)} ${num(c.c,0)}</span><span class="n">${esc(phName(c))}<span>${esc(c.n)} · ${d}/${c.m.length} matchs</span></span><span class="tag">Ouvrir</span></button>`}).join('')}</div><button class="btn" data-act="clear">Effacer les terrains</button>`:''}
+ </main>`}
+function row(c,m){const r=c.res[m.id];const ref=pn(c,refOf(c,m));
+ return `<button class="mt${r?.done?' done':''}" data-act="match" data-id="${esc(m.id)}"><span class="h">${hhmm(c,m.slot)}<i>Match ${num(m.slot,0)}</i></span><span class="n">${esc(pn(c,m.a))} – ${esc(pn(c,m.b))}<span>${ref?'Arbitre : '+esc(ref):esc(c.ph[m.ph]||'')}</span></span>${r?.done?`<span class="s">${r.sa}–${r.sb}</span>`:r?.log.length?'<span class="tag">en cours</span>':'<span class="tag">à jouer</span>'}</button>`}
+function vCourt(){const c=C();const done=c.m.filter(m=>c.res[m.id]?.done);const unsent=done.filter(m=>!c.sent[m.id]).length;
+ const todo=c.m.filter(m=>!c.res[m.id]?.done);const nx=todo[0];
+ const tabs=c.auto?`<div class="seg"><button data-act="ctab" data-k="matchs" aria-pressed="${E.ctab==='matchs'}">Matchs (${done.length}/${c.m.length})</button><button data-act="ctab" data-k="class" aria-pressed="${E.ctab==='class'}">Classement</button></div>`:'';
+ let body;
+ if(c.auto&&E.ctab==='class'){const phs=[...new Set(c.m.filter(m=>!m.ko).map(m=>m.ph))];
+  body=phs.map(ph=>`<h2>${esc(c.ph[ph])}</h2><table><thead><tr><th>#</th><th>Joueur</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th></tr></thead><tbody>${standings(c,ph).map((r,k)=>`<tr${k===0&&r.J?' class="me1"':''}><td>${k+1}</td><td style="text-align:left">${esc(pn(c,r.i))}</td><td class="pts">${r.pts}</td><td>${r.J}</td><td>${r.G}</td><td>${r.N}</td><td>${r.P}</td><td>${r.bp-r.bc>0?'+':''}${r.bp-r.bc}</td></tr>`).join('')}</tbody></table>`).join('')+`<p class="small muted">Classement provisoire calculé sur ce téléphone (victoire ${c.w[0]} pts, nul ${c.w[1]}, défaite ${c.w[2]}). Le prof valide à la réception.</p>`}
+ else body=(nx?`<div class="now"><div class="small">À jouer maintenant · match ${num(nx.slot,0)}${c.auto?'':' · '+esc(c.ph[nx.ph]||'')}</div><div class="vs"><span>${esc(pn(c,nx.a))}</span><i>contre</i><span>${esc(pn(c,nx.b))}</span></div>${refOf(c,nx)>=0?`<div class="ref">Arbitre : ${esc(pn(c,refOf(c,nx)))}</div>`:''}<button class="btn" data-act="match" data-id="${esc(nx.id)}">Lancer le match</button></div>`:`<div class="card" style="margin-top:16px"><b>Tous les matchs sont joués.</b> Envoie les résultats au prof.</div>`)
+  +(todo.length>1?`<h2>Ensuite</h2><div class="stack">${todo.slice(1).map(m=>row(c,m)).join('')}</div>`:'')
+  +(done.length?`<h2>Terminés</h2><div class="stack">${done.map(m=>row(c,m)).join('')}</div>`:'');
+ return head(`${c.l} ${num(c.c,0)}${c.auto?' · '+phName(c):''}`,c.n,'home')+`<main class="wrap">${E.err?`<p class="err">${esc(E.err)}</p>`:''}${c.auto?`<p class="small muted" style="margin:14px 0 0">Tu gères le tournoi de ta poule : lance chaque match, l'arbitre désigné compte les points avec ce téléphone.</p>`:''}${tabs}${body}
+ <div class="stack" style="margin-top:22px"><button class="btn hot wide" data-act="send" ${done.length?'':'disabled'}>Envoyer les résultats au prof${unsent?` (${unsent} nouveau${unsent>1?'x':''})`:''}</button><button class="btn wide" data-act="scan">Resynchroniser (rescanner le QR du prof)</button></div></main>`}
+function vMatch(){const c=C();const m=c.m.find(x=>x.id===E.match);const r=res(c,m.id);const A=pn(c,m.a),B=pn(c,m.b);const ref=refOf(c,m);
+ const ctr=(side,i,v)=>`<span class="ctr"><button data-act="obs" data-s="${side}" data-i="${i}" data-d="-1" aria-label="moins">−</button><b>${v}</b><button data-act="obs" data-s="${side}" data-i="${i}" data-d="1" aria-label="plus">+</button></span>`;
+ return head(`${A} – ${B}`,`${c.l} ${num(c.c,0)} · ${c.ph[m.ph]||''} · match ${num(m.slot,0)}`,'court')+`<main class="wrap">
+ <div class="refline">Arbitre : ${ref>=0?esc(pn(c,ref)):'<span class="muted">non désigné</span>'} <button class="btn" style="min-height:38px" data-act="chref">Changer</button>${r.byProf?'<span class="tag ok">score validé par le prof</span>':''}</div>
+ <div class="board"><button class="half a" data-act="pt" data-s="a"><span class="nm">${esc(A)}</span><span class="sc">${r.sa}</span><span class="hint">${r.done?'terminé':'toucher : +1'}</span></button><button class="half b" data-act="pt" data-s="b"><span class="nm">${esc(B)}</span><span class="sc">${r.sb}</span><span class="hint">${r.done?'terminé':'toucher : +1'}</span></button></div>
+ <div class="minus"><button class="btn" data-act="mn" data-s="a">−1 ${esc(A)}</button><button class="btn" data-act="mn" data-s="b">−1 ${esc(B)}</button></div>
+ <div class="tools"><span class="chrono" id="chrono">${fmt(E.chrono.t)}</span><button class="btn" data-act="chr">${E.chrono.run?'Pause':'Chrono'}</button><button class="btn" data-act="undo" ${r.log.length&&!r.done?'':'disabled'}>Annuler le dernier point</button></div>
+ ${c.o.length?`<h2>Observation</h2><table><thead><tr><th>Critère</th><th>${esc(A)}</th><th>${esc(B)}</th></tr></thead><tbody>${c.o.map((k,i)=>`<tr><td>${esc(k)}</td><td>${ctr('a',i,r.oa[i]||0)}</td><td>${ctr('b',i,r.ob[i]||0)}</td></tr>`).join('')}</tbody></table>`:''}
+ ${E.err?`<p class="err">${esc(E.err)}</p>`:''}
+ <div class="stack">${r.done?`<button class="btn wide" data-act="reopen">Rouvrir le match pour corriger</button>`:`<button class="btn pri wide" data-act="end">Terminer le match</button>`}</div></main>`}
+function vSend(){const c=C();const done=c.m.filter(m=>c.res[m.id]?.done&&!(c.res[m.id].byProf&&c.sent[m.id]));
+ const txt='EPS-R1'+JSON.stringify({t:c.t,c:c.c,by:E.me,r:done.map(m=>{const r=c.res[m.id];return[m.id,r.sa,r.sb,r.oa,r.ob]})});
+ return head('Montre ce QR au prof',`${c.l} ${num(c.c,0)} · ${done.length} résultat(s)`,'court')+`<main class="wrap"><div class="stack">
+ <div class="qrbig">${QRT.svg(txt)}</div>
+ <p class="muted small" style="margin:0">${done.map(m=>`${esc(pn(c,m.a))} ${c.res[m.id].sa}–${c.res[m.id].sb} ${esc(pn(c,m.b))}`).join(' · ')}</p>
+ <details><summary class="small">Code texte (si le prof n'a pas de caméra)</summary><div class="code">${esc(QRT.pack(txt))}</div></details>
+ <button class="btn pri wide" data-act="sent">C'est bon, le prof a scanné</button></div></main>`}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function render(){const v=E.cur&&C()?E.view:'home';
+ $('#app').innerHTML=v==='court'?vCourt():v==='match'?vMatch():v==='send'?vSend():vHome()}
+
+const act={
+ scan(){QRT.scan('Scanner le QR du terrain',receive)},
+ open(e){E.cur=e.dataset.k;E.view='court';E.ctab='matchs';render()},
+ home(){E.view='home';render()},
+ court(){E.view='court';E.err='';render()},
+ ctab(e){E.ctab=e.dataset.k;render()},
+ clear(){E.courts={};E.cur=null;save();render()},
+ match(e){E.match=e.dataset.id;E.view='match';E.err='';E.chrono={t:0,run:false,last:0};render();scrollTo(0,0)},
+ pt(e){const c=C(),r=res(c,E.match);if(r.done)return;r[e.dataset.s==='a'?'sa':'sb']++;r.log.push(e.dataset.s);save();render();const h=$('.half.'+e.dataset.s);h&&h.classList.add('pop');setTimeout(()=>h&&h.classList.remove('pop'),120)},
+ mn(e){const c=C(),r=res(c,E.match);if(r.done)return;const k=e.dataset.s==='a'?'sa':'sb';if(r[k]>0){r[k]--;const i=r.log.lastIndexOf(e.dataset.s);if(i>=0)r.log.splice(i,1)}save();render()},
+ undo(){const c=C(),r=res(c,E.match);if(r.done)return;const s=r.log.pop();if(s)r[s==='a'?'sa':'sb']=Math.max(0,r[s==='a'?'sa':'sb']-1);save();render()},
+ obs(e){const c=C(),r=res(c,E.match);const arr=e.dataset.s==='a'?r.oa:r.ob,i=num(e.dataset.i,0);arr[i]=Math.max(0,(arr[i]||0)+num(e.dataset.d,0));save();render()},
+ chref(){const c=C(),m=c.m.find(x=>x.id===E.match),r=res(c,m.id);
+  const pool=[...new Set(c.m.filter(x=>x.ph===m.ph).flatMap(x=>[x.a,x.b]))].filter(i=>i!==m.a&&i!==m.b);if(!pool.length)return;
+  const cur=refOf(c,m);r.ref=pool[(pool.indexOf(cur)+1)%pool.length];save();render()},
+ chr(){E.chrono.run=!E.chrono.run;E.chrono.last=Date.now();render()},
+ end(){const c=C(),m=c.m.find(x=>x.id===E.match),r=res(c,E.match);
+  if(m.ko&&r.sa===r.sb){E.err='Match à élimination directe : il faut un vainqueur.';render();return}
+  r.done=true;r.byProf=false;delete c.sent[m.id];E.chrono.run=false;E.view='court';save();render();scrollTo(0,0)},
+ reopen(){const c=C(),r=res(c,E.match);r.done=false;r.byProf=false;delete c.sent[E.match];save();render()},
+ send(){E.view='send';render()},
+ sent(){const c=C();c.m.forEach(m=>{if(c.res[m.id]?.done)c.sent[m.id]=1});save();E.view='court';render()}
+};
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||!act[el.dataset.act])return;act[el.dataset.act](el,ev)});
+document.addEventListener('input',e=>{if(e.target.id==='me'){E.me=e.target.value.trim();save()}});
+setInterval(()=>{if(!E.chrono.run)return;const n=Date.now();E.chrono.t+=(n-E.chrono.last)/1000;E.chrono.last=n;const el=$('#chrono');if(el)el.textContent=fmt(E.chrono.t)},250);
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+load();render();
+}
+</script>
+</body>
+</html>
