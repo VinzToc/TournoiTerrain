@@ -1,0 +1,23 @@
+[
+ {
+  "v": "1.1.0",
+  "date": "2026-11-27",
+  "titre": "TournoiTerrain 1.1 — 27 novembre 2026",
+  "items": [
+   "Nouveau design aux couleurs du portail Applis EPS Élèves, en jaune et bleu.",
+   "Les matchs sont numérotés (plus d'horaires).",
+   "Arbitre : liste de choix pour désigner ou changer l'arbitre ; selon le réglage du professeur, il est désigné automatiquement, à choisir au lancement du match, ou absent.",
+   "Numéro de version, fenêtre des nouveautés et proposition d'installation de l'appli."
+  ]
+ },
+ {
+  "v": "1.0.0",
+  "date": "2026-11-27",
+  "titre": "TournoiTerrain 1.0",
+  "items": [
+   "Scanne le QR de ton terrain pour recevoir le tournoi de ta poule.",
+   "Tableau de marque tactile, chrono, grille d'observation et classement de la poule.",
+   "QR « résultats » à montrer au professeur."
+  ]
+ }
+]

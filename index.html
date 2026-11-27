@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1428">
 <link rel="manifest" href="manifest.json">
+<script src="version.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>TournoiTerrain</title>
@@ -40,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .phead{margin:16px auto 4px}
 .kick{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c1)}
 .title{font:italic 900 clamp(26px,7vw,38px)/1.06 var(--sys);margin:4px 0 0;text-wrap:balance}
-main{padding:6px 0 110px}
+main{padding:6px 0 8px}
 h2{margin:24px 0 10px;font:800 .8rem var(--sys);letter-spacing:.12em;text-transform:uppercase;color:var(--c1)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-weight:800;color:var(--ink);transition:transform .12s,filter .15s}
 .btn:hover:not(:disabled){filter:brightness(1.14)}.btn:active:not(:disabled){transform:scale(.97)}
@@ -57,9 +58,9 @@ input::placeholder{color:rgba(238,243,255,.38)}
 .muted{color:var(--mute)}.small{font-size:.88rem}
 label.lab{font-weight:700;font-size:.8rem;letter-spacing:.03em;color:var(--mute)}
 .hero{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(61,139,255,.4),rgba(10,79,208,.2));border:1px solid rgba(61,139,255,.6);border-radius:24px;padding:22px;display:grid;gap:12px;margin-top:14px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
-.hero::after{content:'';position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:var(--gY);opacity:.9;box-shadow:0 0 50px rgba(255,204,26,.5)}
+.hero::after{content:'';position:absolute;right:-64px;top:-64px;width:130px;height:130px;border-radius:50%;background:var(--gY);opacity:.9;box-shadow:0 0 50px rgba(255,204,26,.5)}
 .hero>*{position:relative;z-index:1}
-.hero b{font:italic 900 1.45rem/1.15 var(--sys);max-width:78%}
+.hero b{font:italic 900 1.45rem/1.15 var(--sys);max-width:72%}
 .hero span{color:rgba(238,243,255,.85)}
 .mt{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;width:100%;text-align:left;cursor:pointer;color:var(--ink);transition:border-color .15s}
 .mt:hover{border-color:rgba(255,204,26,.45)}
@@ -108,6 +109,14 @@ tr.me1 td{background:rgba(255,204,26,.12)}
 .code{font:13px/1.3 ui-monospace,monospace;word-break:break-all;max-height:90px;overflow:auto;background:rgba(0,0,0,.35);padding:10px;border-radius:12px}
 .empty{text-align:center;padding:28px 10px}
 @media(prefers-reduced-motion:no-preference){.half .sc{transition:transform .12s}.half.pop .sc{transform:scale(1.12)}}
+
+.ver{margin:26px 0 0;font-size:.8rem;color:var(--mute);text-align:center}
+.ver a{color:var(--c1);font-weight:700}
+.inst{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0;border-color:rgba(255,204,26,.45);background:linear-gradient(120deg,rgba(255,204,26,.14),rgba(61,139,255,.12))}
+.inst img{width:52px;height:52px;border-radius:22%;flex:none;box-shadow:0 0 18px rgba(255,204,26,.4)}
+.inst .tx{flex:1 1 220px}.inst .tx b{display:block;font-size:1.02rem}.inst .tx span{color:var(--mute);font-size:.88rem}
+.inst .row{flex:none}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:12px 14px 12px 18px;border-radius:16px;background:#0f1d38;border:1px solid rgba(255,204,26,.55);box-shadow:0 14px 34px rgba(0,0,0,.55);font-weight:700}
 </style>
 </head>
 <body>
@@ -118,6 +127,8 @@ tr.me1 td{background:rgba(255,204,26,.12)}
 <script>
 {
 const KEY='eps-tournois-eleve-v2';
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;render()});
 const E={me:'',courts:{},cur:null,match:null,view:'home',ctab:'matchs',err:'',chrono:{t:0,run:false,last:0}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,6 +174,7 @@ function vHome(){const list=Object.entries(E.courts).sort((a,b)=>b[1].at-a[1].at
  return head('Mon terrain','Tournoi de ma poule')+`<main class="wrap">
  <div class="hero"><b>Le prof affiche le QR de ton terrain ?</b><span>Scanne-le : tu reçois le tournoi de ta poule et tu le gères sur place.</span><button class="btn pri" data-act="scan">Scanner le QR du terrain</button></div>
  ${E.err?`<p class="err">${esc(E.err)}</p>`:''}
+ <div style="margin-top:16px">${installCard()}</div>
  <div class="stack"><label for="me" class="lab">Ton prénom (gestionnaire de la poule)</label><input type="text" id="me" value="${esc(E.me)}" placeholder="Ex. Manon" autocomplete="given-name"></div>
  ${list.length?`<h2>Terrains reçus</h2><div class="stack">${list.map(([k,c])=>{const d=c.m.filter(m=>c.res[m.id]?.done).length;return `<button class="mt" data-act="open" data-k="${esc(k)}"><span class="h">${esc(c.l)} ${num(c.c,0)}</span><span class="n">${esc(phName(c))}<span>${esc(c.n)} · ${d}/${c.m.length} matchs</span></span><span class="tag">Ouvrir</span></button>`}).join('')}</div><button class="btn" data-act="clear">Effacer les terrains</button>`:''}
  </main>`}
@@ -198,7 +210,7 @@ function vSend(){const c=C();const done=c.m.filter(m=>c.res[m.id]?.done&&!(c.res
  <button class="btn pri wide" data-act="sent">C'est bon, le prof a scanné</button></div></main>`}
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 function render(){const v=E.cur&&C()?E.view:'home';
- $('#app').innerHTML=v==='court'?vCourt():v==='match'?vMatch():v==='send'?vSend():vHome()}
+ $('#app').innerHTML=(v==='court'?vCourt():v==='match'?vMatch():v==='send'?vSend():vHome())+`<div class="wrap">${verLine()}</div>`+toastHtml()}
 
 const act={
  scan(){QRT.scan('Scanner le QR du terrain',receive)},
@@ -218,16 +230,38 @@ const act={
   r.done=true;r.byProf=false;delete c.sent[m.id];E.chrono.run=false;E.view='court';save();render();scrollTo(0,0)},
  reopen(){const c=C(),r=res(c,E.match);r.done=false;r.byProf=false;delete c.sent[E.match];save();render()},
  send(){E.view='send';render()},
+ install(){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}},
  sent(){const c=C();c.m.forEach(m=>{if(c.res[m.id]?.done)c.sent[m.id]=1});save();E.view='court';render()}
 };
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||!act[el.dataset.act])return;act[el.dataset.act](el,ev)});
 document.addEventListener('input',e=>{if(e.target.id==='me'){E.me=e.target.value.trim();save()}});
 document.addEventListener('change',e=>{if(e.target.id==='refsel'){const c=C(),r=res(c,E.match);r.ref=parseInt(e.target.value,10);save()}});
 setInterval(()=>{if(!E.chrono.run)return;const n=Date.now();E.chrono.t+=(n-E.chrono.last)/1000;E.chrono.last=n;const el=$('#chrono');if(el)el.textContent=fmt(E.chrono.t)},250);
-try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* ---------- installation, version, mises à jour ---------- */
+const VERSION=typeof APP_VERSION!=='undefined'?APP_VERSION:'';
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IKEY='TT_INSTALL_PLUS_TARD';
+const later=()=>{try{return Date.now()-(+localStorage.getItem(IKEY)||0)<7*864e5}catch(e){return false}};
+function installCard(){if(standalone()||later())return '';
+ const head=`<img src="icon-192.png" alt="" width="52" height="52"><div class="tx"><b>Installer TournoiTerrain sur cet appareil</b>`;
+ if(installEvt)return `<div class="card inst">${head}<span>Installe l'appli : tu la retrouves sur ton écran d'accueil et elle marche sans réseau au gymnase.</span></div><div class="row"><button class="btn sm" data-act="instlater">Plus tard</button><button class="btn pri" data-act="install">Installer</button></div></div>`;
+ if(isIOS)return `<div class="card inst">${head}<span>Sur iPhone ou iPad, dans Safari : touche le bouton <b style="display:inline">Partager</b> (carré avec une flèche), puis « <b style="display:inline">Sur l'écran d'accueil</b> ».</span></div><div class="row"><button class="btn sm" data-act="instlater">Plus tard</button></div></div>`;
+ return ''}
+const verLine=()=>`<p class="ver">TournoiTerrain version ${esc(VERSION)} · <a href="#" data-act="news">Nouveautés</a></p>`;
+const toastHtml=()=>E.updated?`<div class="toast" role="status">Nouvelle version de TournoiTerrain installée.<button class="btn sm pri" data-act="reload">Recharger</button></div>`:'';
+Object.assign(act,{
+ news(){window.voirNouveautes&&window.voirNouveautes()},
+ instlater(){try{localStorage.setItem(IKEY,String(Date.now()))}catch(e){}render()},
+ reload(){location.reload()}});
+window.addEventListener('appinstalled',()=>{installEvt=null;render()});
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){E.updated=true;render()}had=true});
+ navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}catch(e){}
 load();render();
 }
 </script>
 <script src="footer.js" data-pdc="eleve" defer></script>
+<script src="nouveautes.js" defer></script>
 </body>
 </html>
