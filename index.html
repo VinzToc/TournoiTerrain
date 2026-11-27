@@ -29,6 +29,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta
 .kick::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:8px;vertical-align:1px}
 h1{font:800 clamp(28px,5vw,42px)/1.08 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font:800 22px/1.2 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;margin:28px 0 12px}
+.bar .back{order:-1}
+.logo{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
+@media(max-width:600px){.logo{width:42px;height:42px;border-radius:12px}}
 .back{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;width:44px;height:44px;font-size:26px;cursor:pointer;backdrop-filter:blur(4px)}
 .back:hover{background:rgba(255,255,255,.26)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -148,7 +151,7 @@ function standings(c,ph){const ms=c.m.filter(m=>m.ph===ph&&!m.ko);const ids=[...
   if(r.sa>r.sb){A.G++;B.P++;A.pts+=w;B.pts+=l}else if(r.sa<r.sb){B.G++;A.P++;B.pts+=w;A.pts+=l}else{A.N++;B.N++;A.pts+=dr;B.pts+=dr}});
  return Object.values(rows).sort((x,y)=>y.pts-x.pts||(y.bp-y.bc)-(x.bp-x.bc)||y.bp-x.bp)}
 
-function head(title,kick,back){return `<header class="top"><div class="wrap bar">${back?`<button class="back" data-act="${back}" aria-label="Retour">‹</button>`:''}<div><div class="kick">${esc(kick)}</div><h1>${esc(title)}</h1></div></div></header>`}
+function head(title,kick,back){return `<header class="top"><div class="wrap bar"><img class="logo" src="icon-192.png" alt="" width="52" height="52">${back?`<button class="back" data-act="${back}" aria-label="Retour">‹</button>`:''}<div><div class="kick">${esc(kick)}</div><h1>${esc(title)}</h1></div></div></header>`}
 const phName=c=>[...new Set(c.m.map(m=>c.ph[m.ph]))].join(', ');
 function vHome(){const list=Object.entries(E.courts).sort((a,b)=>b[1].at-a[1].at);
  return head('Mon terrain','TournoiTerrain · élève')+`<main class="wrap">
