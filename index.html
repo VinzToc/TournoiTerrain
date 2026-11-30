@@ -102,6 +102,10 @@ tr.me1 td{background:rgba(255,204,26,.12)}
 .ctr{display:inline-flex;align-items:center;gap:6px}
 .ctr button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-size:20px;font-weight:800;cursor:pointer;color:var(--ink)}
 .ctr b{min-width:26px;font:700 22px var(--cond);color:var(--c1)}
+.rule{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(61,139,255,.16);border:1px solid rgba(61,139,255,.45);font-weight:600}
+.rule b{color:var(--c1)}
+.win{margin-top:12px;padding:14px;border-radius:16px;background:var(--gY);color:var(--dark);font-weight:700;text-align:center;box-shadow:0 8px 22px rgba(255,179,0,.35)}
+.chrono.end{color:var(--hot);text-shadow:0 0 18px rgba(255,107,107,.5)}
 .refline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:14px;font-weight:800}
 .badge{margin-top:10px}
 .err{color:var(--hot);font-weight:700}
@@ -136,6 +140,9 @@ const num=(v,d)=>{const n=parseInt(v,10);return Number.isFinite(n)?n:d};
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){E.me=d.me||'';E.courts=d.courts||{}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({me:E.me,courts:E.courts}))}catch(e){}}
 const C=()=>E.courts[E.cur];
+const winSide=(c,r)=>{const f=c&&c.fin;if(!f||!f.p||!r)return null;if(Math.max(r.sa,r.sb)>=f.p&&(!f.g||Math.abs(r.sa-r.sb)>=2))return r.sa>r.sb?'a':'b';return null};
+const chronoLeft=()=>{const c=E.cur&&C();const d=c&&c.fin&&c.fin.d;return d?d*60-E.chrono.t:null};
+const chronoTxt=()=>{const l=chronoLeft();return l==null?fmt(E.chrono.t):l>0?fmt(Math.ceil(l)):'Temps !'};
 const multi=c=>(c.cs||[c.c]).length>1;
 const courtsLbl=c=>{const cs=c.cs||[c.c];if(cs.length<2)return `${c.l} ${num(cs[0],0)}`;const run=cs.every((v,i)=>!i||v===cs[i-1]+1);return `${c.l}s ${run?cs[0]+'–'+cs[cs.length-1]:cs.join(', ')}`};
 const pn=(c,i)=>i>=0?(c.p[i]??'?'):'';
@@ -151,7 +158,7 @@ function receive(txt){
  let d;try{d=JSON.parse(txt.slice(6))}catch(e){alertBox('QR incomplet, recommencez.');return}
  const k=d.t+'-'+d.c,old=E.courts[k];
  const c={t:d.t,n:d.n,s:d.s,l:d.l,c:d.c,auto:!!d.auto,rm:d.rm||'a',w:d.w||[3,1,0],o:d.o||[],p:d.p||[],ph:d.ph||[],res:{},sent:{},at:Date.now(),
-  cs:d.cs||[d.c],m:(d.m||[]).map((x,i)=>({id:x[0],slot:x[1],court:d.mc?d.mc[i]:d.c,a:x[2],b:x[3],r:x[4],ph:x[5],ko:x[6]?1:0,prof:x.length>7?[x[7],x[8]]:null}))};
+  fin:d.fin||null,cs:d.cs||[d.c],m:(d.m||[]).map((x,i)=>({id:x[0],slot:x[1],court:d.mc?d.mc[i]:d.c,a:x[2],b:x[3],r:x[4],ph:x[5],ko:x[6]?1:0,prof:x.length>7?[x[7],x[8]]:null}))};
  // scores déjà validés par le prof
  c.m.forEach(m=>{if(m.prof){const r=res(c,m.id);r.sa=m.prof[0];r.sb=m.prof[1];r.done=true;r.byProf=true;c.sent[m.id]=1}});
  if(old){for(const id in old.res){const r=old.res[id];if(!r.done&&!r.log.length&&r.ref==null)continue;
@@ -203,9 +210,11 @@ function vMatch(){const c=C();const m=c.m.find(x=>x.id===E.match);const r=res(c,
  const ctr=(side,i,v)=>`<span class="ctr"><button data-act="obs" data-s="${side}" data-i="${i}" data-d="-1" aria-label="moins">−</button><b>${v}</b><button data-act="obs" data-s="${side}" data-i="${i}" data-d="1" aria-label="plus">+</button></span>`;
  return head(`${A} – ${B}`,`${c.l} ${num(m.court??c.c,0)} · ${c.ph[m.ph]||''} · match ${num(m.no,0)}`,'court')+`<main class="wrap">
  ${c.rm!=='n'?`<label class="refline">Arbitre<select id="refsel"><option value="-1">${c.rm==='m'?'— à choisir —':'— aucun —'}</option>${refPool(c,m).map(i=>`<option value="${i}" ${i===ref?'selected':''}>${esc(pn(c,i))}</option>`).join('')}</select></label>`:''}${r.byProf?'<div class="badge"><span class="tag ok">score validé par le prof</span></div>':''}
- <div class="board"><button class="half a" data-act="pt" data-s="a"><span class="nm">${esc(A)}</span><span class="sc">${r.sa}</span><span class="hint">${r.done?'terminé':'toucher : +1'}</span></button><button class="half b" data-act="pt" data-s="b"><span class="nm">${esc(B)}</span><span class="sc">${r.sb}</span><span class="hint">${r.done?'terminé':'toucher : +1'}</span></button></div>
+ ${c.fin?.p?`<div class="rule">Premier à <b>${num(c.fin.p,0)} points</b>${c.fin.g?' · 2 points d\'écart':''}</div>`:c.fin?.d?`<div class="rule">Match de <b>${num(c.fin.d,0)} min</b> : lance le chrono, il décompte le temps.</div>`:''}
+ ${!r.done&&winSide(c,r)?`<div class="win">Victoire de <b>${esc(winSide(c,r)==='a'?A:B)}</b> ! Vérifie le score puis touche « Terminer le match ».</div>`:''}
+ <div class="board"><button class="half a" data-act="pt" data-s="a"><span class="nm">${esc(A)}</span><span class="sc">${r.sa}</span><span class="hint">${r.done?'terminé':winSide(c,r)?'match gagné':'toucher : +1'}</span></button><button class="half b" data-act="pt" data-s="b"><span class="nm">${esc(B)}</span><span class="sc">${r.sb}</span><span class="hint">${r.done?'terminé':winSide(c,r)?'match gagné':'toucher : +1'}</span></button></div>
  <div class="minus"><button class="btn" data-act="mn" data-s="a">−1 ${esc(A)}</button><button class="btn" data-act="mn" data-s="b">−1 ${esc(B)}</button></div>
- <div class="tools"><span class="chrono" id="chrono">${fmt(E.chrono.t)}</span><button class="btn" data-act="chr">${E.chrono.run?'Pause':'Chrono'}</button><button class="btn" data-act="undo" ${r.log.length&&!r.done?'':'disabled'}>Annuler le dernier point</button></div>
+ <div class="tools"><span class="chrono${chronoLeft()!=null&&chronoLeft()<=0?' end':''}" id="chrono">${chronoTxt()}</span><button class="btn" data-act="chr">${E.chrono.run?'Pause':c.fin?.d?'Lancer le chrono':'Chrono'}</button><button class="btn" data-act="undo" ${r.log.length&&!r.done?'':'disabled'}>Annuler le dernier point</button></div>
  ${c.o.length?`<h2>Observation</h2><table><thead><tr><th>Critère</th><th>${esc(A)}</th><th>${esc(B)}</th></tr></thead><tbody>${c.o.map((k,i)=>`<tr><td>${esc(k)}</td><td>${ctr('a',i,r.oa[i]||0)}</td><td>${ctr('b',i,r.ob[i]||0)}</td></tr>`).join('')}</tbody></table>`:''}
  ${E.err?`<p class="err">${esc(E.err)}</p>`:''}
  <div class="stack">${r.done?`<button class="btn wide" data-act="reopen">Rouvrir le match pour corriger</button>`:`<button class="btn pri wide" data-act="end">Terminer le match</button>`}</div></main>`}
@@ -228,7 +237,7 @@ const act={
  ctab(e){E.ctab=e.dataset.k;render()},
  clear(){E.courts={};E.cur=null;save();render()},
  match(e){E.match=e.dataset.id;E.view='match';E.err='';E.chrono={t:0,run:false,last:0};render();scrollTo(0,0)},
- pt(e){const c=C(),r=res(c,E.match);if(r.done)return;r[e.dataset.s==='a'?'sa':'sb']++;r.log.push(e.dataset.s);save();render();const h=$('.half.'+e.dataset.s);h&&h.classList.add('pop');setTimeout(()=>h&&h.classList.remove('pop'),120)},
+ pt(e){const c=C(),r=res(c,E.match);if(r.done||winSide(c,r))return;r[e.dataset.s==='a'?'sa':'sb']++;r.log.push(e.dataset.s);save();render();const h=$('.half.'+e.dataset.s);h&&h.classList.add('pop');setTimeout(()=>h&&h.classList.remove('pop'),120)},
  mn(e){const c=C(),r=res(c,E.match);if(r.done)return;const k=e.dataset.s==='a'?'sa':'sb';if(r[k]>0){r[k]--;const i=r.log.lastIndexOf(e.dataset.s);if(i>=0)r.log.splice(i,1)}save();render()},
  undo(){const c=C(),r=res(c,E.match);if(r.done)return;const s=r.log.pop();if(s)r[s==='a'?'sa':'sb']=Math.max(0,r[s==='a'?'sa':'sb']-1);save();render()},
  obs(e){const c=C(),r=res(c,E.match);const arr=e.dataset.s==='a'?r.oa:r.ob,i=num(e.dataset.i,0);arr[i]=Math.max(0,(arr[i]||0)+num(e.dataset.d,0));save();render()},
@@ -244,7 +253,7 @@ const act={
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el||!act[el.dataset.act])return;act[el.dataset.act](el,ev)});
 document.addEventListener('input',e=>{if(e.target.id==='me'){E.me=e.target.value.trim();save()}});
 document.addEventListener('change',e=>{if(e.target.id==='refsel'){const c=C(),r=res(c,E.match);r.ref=parseInt(e.target.value,10);save()}});
-setInterval(()=>{if(!E.chrono.run)return;const n=Date.now();E.chrono.t+=(n-E.chrono.last)/1000;E.chrono.last=n;const el=$('#chrono');if(el)el.textContent=fmt(E.chrono.t)},250);
+setInterval(()=>{if(!E.chrono.run)return;const n=Date.now();E.chrono.t+=(n-E.chrono.last)/1000;E.chrono.last=n;const el=$('#chrono');if(el){el.textContent=chronoTxt();const l=chronoLeft();el.classList.toggle('end',l!=null&&l<=0)}},250);
 /* ---------- installation, version, mises à jour ---------- */
 const VERSION=typeof APP_VERSION!=='undefined'?APP_VERSION:'';
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};

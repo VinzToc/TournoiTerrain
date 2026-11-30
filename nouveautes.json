@@ -1,5 +1,14 @@
 [
  {
+  "v": "1.3.0",
+  "date": "2026-11-30",
+  "titre": "TournoiTerrain 1.3 — 30 novembre 2026",
+  "items": [
+   "Matchs aux points : la règle s'affiche (par exemple « Premier à 11 points · 2 points d'écart »), le compteur s'arrête au score gagnant et annonce le vainqueur.",
+   "Matchs au temps : le chrono décompte la durée fixée par le professeur et affiche « Temps ! » à la fin."
+  ]
+ },
+ {
   "v": "1.2.1",
   "date": "2026-11-30",
   "titre": "Mise à jour du 30 novembre 2026",
