@@ -1,5 +1,14 @@
 [
  {
+  "v": "1.2.0",
+  "date": "2026-11-30",
+  "titre": "TournoiTerrain 1.2 — 30 novembre 2026",
+  "items": [
+   "Si ta poule joue sur 2 ou 3 terrains, tu vois le match à lancer sur chaque terrain et tu peux tous les gérer depuis ton téléphone.",
+   "Un message te prévient si un joueur est encore en train de jouer sur un autre terrain."
+  ]
+ },
+ {
   "v": "1.1.0",
   "date": "2026-11-27",
   "titre": "TournoiTerrain 1.1 — 27 novembre 2026",

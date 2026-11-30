@@ -136,6 +136,8 @@ const num=(v,d)=>{const n=parseInt(v,10);return Number.isFinite(n)?n:d};
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){E.me=d.me||'';E.courts=d.courts||{}}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({me:E.me,courts:E.courts}))}catch(e){}}
 const C=()=>E.courts[E.cur];
+const multi=c=>(c.cs||[c.c]).length>1;
+const courtsLbl=c=>{const cs=c.cs||[c.c];if(cs.length<2)return `${c.l} ${num(cs[0],0)}`;const run=cs.every((v,i)=>!i||v===cs[i-1]+1);return `${c.l}s ${run?cs[0]+'–'+cs[cs.length-1]:cs.join(', ')}`};
 const pn=(c,i)=>i>=0?(c.p[i]??'?'):'';
 const res=(c,id)=>c.res[id]||(c.res[id]={sa:0,sb:0,oa:c.o.map(()=>0),ob:c.o.map(()=>0),done:false,log:[]});
 const refOf=(c,m)=>{if(c.rm==='n')return -1;const r=c.res[m.id];return r&&r.ref!=null?r.ref:(c.rm==='m'?-1:m.r)};
@@ -149,7 +151,7 @@ function receive(txt){
  let d;try{d=JSON.parse(txt.slice(6))}catch(e){alertBox('QR incomplet, recommencez.');return}
  const k=d.t+'-'+d.c,old=E.courts[k];
  const c={t:d.t,n:d.n,s:d.s,l:d.l,c:d.c,auto:!!d.auto,rm:d.rm||'a',w:d.w||[3,1,0],o:d.o||[],p:d.p||[],ph:d.ph||[],res:{},sent:{},at:Date.now(),
-  m:(d.m||[]).map(x=>({id:x[0],slot:x[1],a:x[2],b:x[3],r:x[4],ph:x[5],ko:x[6]?1:0,prof:x.length>7?[x[7],x[8]]:null}))};
+  cs:d.cs||[d.c],m:(d.m||[]).map((x,i)=>({id:x[0],slot:x[1],court:d.mc?d.mc[i]:d.c,a:x[2],b:x[3],r:x[4],ph:x[5],ko:x[6]?1:0,prof:x.length>7?[x[7],x[8]]:null}))};
  // scores déjà validés par le prof
  c.m.forEach(m=>{if(m.prof){const r=res(c,m.id);r.sa=m.prof[0];r.sb=m.prof[1];r.done=true;r.byProf=true;c.sent[m.id]=1}});
  if(old){for(const id in old.res){const r=old.res[id];if(!r.done&&!r.log.length&&r.ref==null)continue;
@@ -159,7 +161,8 @@ function receive(txt){
    else if(r.done){const ix=i=>{if(i<0)return -1;const n=old.p[i];let j=c.p.indexOf(n);if(j<0){c.p.push(n);j=c.p.length-1}return j};
     const phn=old.ph[om.ph];let pj=c.ph.indexOf(phn);if(pj<0){c.ph.push(phn);pj=c.ph.length-1}
     c.m.push({...om,a:ix(om.a),b:ix(om.b),r:ix(om.r),ph:pj});c.res[id]=r;if(old.sent[id])c.sent[id]=1}}
-  c.m.sort((a,b)=>a.slot-b.slot)}
+}
+ c.m.sort((a,b)=>a.slot-b.slot||(a.court||0)-(b.court||0));c.m.forEach((m,i)=>{m.no=i+1;if(m.court==null)m.court=c.c});
  E.courts[k]=c;E.cur=k;E.view='court';E.ctab='matchs';save();render()}
 function alertBox(t){E.err=t;render();setTimeout(()=>{E.err='';render()},3500)}
 function standings(c,ph){const ms=c.m.filter(m=>m.ph===ph&&!m.ko);const ids=[...new Set(ms.flatMap(m=>[m.a,m.b]))];
@@ -176,24 +179,29 @@ function vHome(){const list=Object.entries(E.courts).sort((a,b)=>b[1].at-a[1].at
  ${E.err?`<p class="err">${esc(E.err)}</p>`:''}
  <div style="margin-top:16px">${installCard()}</div>
  <div class="stack"><label for="me" class="lab">Ton prénom (gestionnaire de la poule)</label><input type="text" id="me" value="${esc(E.me)}" placeholder="Ex. Manon" autocomplete="given-name"></div>
- ${list.length?`<h2>Terrains reçus</h2><div class="stack">${list.map(([k,c])=>{const d=c.m.filter(m=>c.res[m.id]?.done).length;return `<button class="mt" data-act="open" data-k="${esc(k)}"><span class="h">${esc(c.l)} ${num(c.c,0)}</span><span class="n">${esc(phName(c))}<span>${esc(c.n)} · ${d}/${c.m.length} matchs</span></span><span class="tag">Ouvrir</span></button>`}).join('')}</div><button class="btn" data-act="clear">Effacer les terrains</button>`:''}
+ ${list.length?`<h2>Terrains reçus</h2><div class="stack">${list.map(([k,c])=>{const d=c.m.filter(m=>c.res[m.id]?.done).length;return `<button class="mt" data-act="open" data-k="${esc(k)}"><span class="h" style="font-size:20px">${esc(courtsLbl(c))}</span><span class="n">${esc(phName(c))}<span>${esc(c.n)} · ${d}/${c.m.length} matchs</span></span><span class="tag">Ouvrir</span></button>`}).join('')}</div><button class="btn" data-act="clear">Effacer les terrains</button>`:''}
  </main>`}
 function row(c,m){const r=c.res[m.id];const rt=r?.done?'':refTxt(c,m);
- return `<button class="mt${r?.done?' done':''}" data-act="match" data-id="${esc(m.id)}"><span class="h">${num(m.slot,0)}<i>match</i></span><span class="n">${esc(pn(c,m.a))} – ${esc(pn(c,m.b))}<span${rt.endsWith('choisir')?' class="need"':''}>${rt||esc(c.ph[m.ph]||'')}</span></span>${r?.done?`<span class="s">${r.sa}–${r.sb}</span>`:r?.log.length?'<span class="tag">en cours</span>':'<span class="tag">à jouer</span>'}</button>`}
+ return `<button class="mt${r?.done?' done':''}" data-act="match" data-id="${esc(m.id)}"><span class="h">${num(m.no,0)}<i>match</i></span><span class="n">${esc(pn(c,m.a))} – ${esc(pn(c,m.b))}<span${rt.endsWith('choisir')?' class="need"':''}>${multi(c)?esc(c.l)+' '+num(m.court,0)+(rt?' · ':''):''}${rt||(multi(c)?'':esc(c.ph[m.ph]||''))}</span></span>${r?.done?`<span class="s">${r.sa}–${r.sb}</span>`:r?.log.length?'<span class="tag">en cours</span>':'<span class="tag">à jouer</span>'}</button>`}
 function vCourt(){const c=C();const done=c.m.filter(m=>c.res[m.id]?.done);const unsent=done.filter(m=>!c.sent[m.id]).length;
  const todo=c.m.filter(m=>!c.res[m.id]?.done);const nx=todo[0];
  const tabs=c.auto?`<div class="seg"><button data-act="ctab" data-k="matchs" aria-pressed="${E.ctab==='matchs'}">Matchs (${done.length}/${c.m.length})</button><button data-act="ctab" data-k="class" aria-pressed="${E.ctab==='class'}">Classement</button></div>`:'';
  let body;
  if(c.auto&&E.ctab==='class'){const phs=[...new Set(c.m.filter(m=>!m.ko).map(m=>m.ph))];
   body=phs.map(ph=>`<h2>${esc(c.ph[ph])}</h2><table><thead><tr><th>#</th><th>Joueur</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th></tr></thead><tbody>${standings(c,ph).map((r,k)=>`<tr${k===0&&r.J?' class="me1"':''}><td>${k+1}</td><td style="text-align:left">${esc(pn(c,r.i))}</td><td class="pts">${r.pts}</td><td>${r.J}</td><td>${r.G}</td><td>${r.N}</td><td>${r.P}</td><td>${r.bp-r.bc>0?'+':''}${r.bp-r.bc}</td></tr>`).join('')}</tbody></table>`).join('')+`<p class="small muted">Classement provisoire calculé sur ce téléphone (victoire ${c.w[0]} pts, nul ${c.w[1]}, défaite ${c.w[2]}). Le prof valide à la réception.</p>`}
- else body=(nx?`<div class="now"><div class="small">À jouer maintenant · match ${num(nx.slot,0)}${c.auto?'':' · '+esc(c.ph[nx.ph]||'')}</div><div class="vs"><span>${esc(pn(c,nx.a))}</span><i>contre</i><span>${esc(pn(c,nx.b))}</span></div>${c.rm!=='n'?`<div class="ref${refOf(c,nx)<0?' need':''}">${refOf(c,nx)>=0?refTxt(c,nx):'Arbitre : à choisir au lancement du match'}</div>`:''}<button class="btn pri" data-act="match" data-id="${esc(nx.id)}">Lancer le match</button></div>`:`<div class="card" style="margin-top:16px"><b>Tous les matchs sont joués.</b> Envoie les résultats au prof.</div>`)
-  +(todo.length>1?`<h2>Ensuite</h2><div class="stack">${todo.slice(1).map(m=>row(c,m)).join('')}</div>`:'')
-  +(done.length?`<h2>Terminés</h2><div class="stack">${done.map(m=>row(c,m)).join('')}</div>`:'');
- return head(`${c.l} ${num(c.c,0)}${c.auto?' · '+phName(c):''}`,c.n,'home')+`<main class="wrap">${E.err?`<p class="err">${esc(E.err)}</p>`:''}${c.auto?`<p class="small muted" style="margin:14px 0 0">Tu gères le tournoi de ta poule : lance chaque match, l'arbitre désigné compte les points avec ce téléphone.</p>`:''}${tabs}${body}
+ else{const nows=multi(c)?c.cs.map(k=>todo.find(m=>m.court===k)).filter(Boolean):(nx?[nx]:[]);
+  const busy=new Map();c.m.forEach(m=>{const r=c.res[m.id];if(r&&!r.done&&r.log.length){busy.set(m.a,m);busy.set(m.b,m)}});
+  const card=m=>{const w=[m.a,m.b].map(i=>busy.get(i)).find(x=>x&&x.id!==m.id);
+   return `<div class="now"><div class="small">${multi(c)?`<b style="color:var(--c1)">${esc(c.l)} ${num(m.court,0)}</b> · `:''}À jouer maintenant · match ${num(m.no,0)}${c.auto?'':' · '+esc(c.ph[m.ph]||'')}</div><div class="vs"><span>${esc(pn(c,m.a))}</span><i>contre</i><span>${esc(pn(c,m.b))}</span></div>${c.rm!=='n'?`<div class="ref${refOf(c,m)<0?' need':''}">${refOf(c,m)>=0?refTxt(c,m):'Arbitre : à choisir au lancement du match'}</div>`:''}${w?`<div class="ref need">En attente : ${esc(pn(c,busy.get(m.a)===w?m.a:m.b))} joue encore sur ${esc(c.l)} ${num(w.court,0)}</div>`:''}<button class="btn pri" data-act="match" data-id="${esc(m.id)}">${c.res[m.id]?.log.length?'Reprendre le match':'Lancer le match'}</button></div>`};
+  const later=todo.filter(m=>!nows.includes(m));
+  body=(nows.length?nows.map(card).join(''):`<div class="card" style="margin-top:16px"><b>Tous les matchs sont joués.</b> Envoie les résultats au prof.</div>`)
+  +(later.length?`<h2>Ensuite</h2><div class="stack">${later.map(m=>row(c,m)).join('')}</div>`:'')
+  +(done.length?`<h2>Terminés</h2><div class="stack">${done.map(m=>row(c,m)).join('')}</div>`:'')}
+ return head(`${courtsLbl(c)}${c.auto?' · '+phName(c):''}`,c.n,'home')+`<main class="wrap">${E.err?`<p class="err">${esc(E.err)}</p>`:''}${c.auto?`<p class="small muted" style="margin:14px 0 0">Tu gères le tournoi de ta poule${multi(c)?` sur ${c.cs.length} ${esc(c.l.toLowerCase())}s : plusieurs matchs se jouent en même temps, lance-les au fur et à mesure`:' : lance chaque match'}${c.rm==='n'?'.':", l'arbitre compte les points avec ce téléphone."}</p>`:''}${tabs}${body}
  <div class="stack" style="margin-top:22px"><button class="btn hot wide" data-act="send" ${done.length?'':'disabled'}>Envoyer les résultats au prof${unsent?` (${unsent} nouveau${unsent>1?'x':''})`:''}</button><button class="btn wide" data-act="scan">Resynchroniser (rescanner le QR du prof)</button></div></main>`}
 function vMatch(){const c=C();const m=c.m.find(x=>x.id===E.match);const r=res(c,m.id);const A=pn(c,m.a),B=pn(c,m.b);const ref=refOf(c,m);
  const ctr=(side,i,v)=>`<span class="ctr"><button data-act="obs" data-s="${side}" data-i="${i}" data-d="-1" aria-label="moins">−</button><b>${v}</b><button data-act="obs" data-s="${side}" data-i="${i}" data-d="1" aria-label="plus">+</button></span>`;
- return head(`${A} – ${B}`,`${c.l} ${num(c.c,0)} · ${c.ph[m.ph]||''} · match ${num(m.slot,0)}`,'court')+`<main class="wrap">
+ return head(`${A} – ${B}`,`${c.l} ${num(m.court??c.c,0)} · ${c.ph[m.ph]||''} · match ${num(m.no,0)}`,'court')+`<main class="wrap">
  ${c.rm!=='n'?`<label class="refline">Arbitre<select id="refsel"><option value="-1">${c.rm==='m'?'— à choisir —':'— aucun —'}</option>${refPool(c,m).map(i=>`<option value="${i}" ${i===ref?'selected':''}>${esc(pn(c,i))}</option>`).join('')}</select></label>`:''}${r.byProf?'<div class="badge"><span class="tag ok">score validé par le prof</span></div>':''}
  <div class="board"><button class="half a" data-act="pt" data-s="a"><span class="nm">${esc(A)}</span><span class="sc">${r.sa}</span><span class="hint">${r.done?'terminé':'toucher : +1'}</span></button><button class="half b" data-act="pt" data-s="b"><span class="nm">${esc(B)}</span><span class="sc">${r.sb}</span><span class="hint">${r.done?'terminé':'toucher : +1'}</span></button></div>
  <div class="minus"><button class="btn" data-act="mn" data-s="a">−1 ${esc(A)}</button><button class="btn" data-act="mn" data-s="b">−1 ${esc(B)}</button></div>
@@ -203,7 +211,7 @@ function vMatch(){const c=C();const m=c.m.find(x=>x.id===E.match);const r=res(c,
  <div class="stack">${r.done?`<button class="btn wide" data-act="reopen">Rouvrir le match pour corriger</button>`:`<button class="btn pri wide" data-act="end">Terminer le match</button>`}</div></main>`}
 function vSend(){const c=C();const done=c.m.filter(m=>c.res[m.id]?.done&&!(c.res[m.id].byProf&&c.sent[m.id]));
  const txt='EPS-R1'+JSON.stringify({t:c.t,c:c.c,by:E.me,r:done.map(m=>{const r=c.res[m.id];return[m.id,r.sa,r.sb,r.oa,r.ob]})});
- return head('Montre ce QR au prof',`${c.l} ${num(c.c,0)} · ${done.length} résultat(s)`,'court')+`<main class="wrap"><div class="stack">
+ return head('Montre ce QR au prof',`${courtsLbl(c)} · ${done.length} résultat(s)`,'court')+`<main class="wrap"><div class="stack">
  <div class="qrbig">${QRT.svg(txt)}</div>
  <p class="muted small" style="margin:0">${done.map(m=>`${esc(pn(c,m.a))} ${c.res[m.id].sa}–${c.res[m.id].sb} ${esc(pn(c,m.b))}`).join(' · ')}</p>
  <details><summary class="small">Code texte (si le prof n'a pas de caméra)</summary><div class="code">${esc(QRT.pack(txt))}</div></details>
